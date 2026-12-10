@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pita Swimming — Sistem Tempahan & Jadual Kelas Renang</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #06b6d4;
+      --navy: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #cbd5e1;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      background: linear-gradient(155deg, #0f172a 0%, #0369a1 55%, #06b6d4 100%);
+      color: #fff;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 26px 34px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-16px);
+    }
+
+    .splash-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      width: fit-content;
+    }
+
+    .splash-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .splash-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .splash-sub {
+      font-size: 15px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 24px;
+    }
+
+    .splash-points {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .splash-point {
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .splash-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--navy);
+      border: none;
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--primary-dark));
+      color: #fff;
+      padding: 16px 18px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: #bae6fd;
+    }
+
+    .demo-pill {
+      background: rgba(6, 182, 212, 0.25);
+      border: 1px solid rgba(103, 232, 249, 0.5);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 16px 16px 92px;
+      flex: 1;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+    }
+
+    .hero-card .tag {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.25);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero-card p {
+      font-size: 13px;
+      opacity: 0.94;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .btn-cta {
+      background: #fff;
+      color: var(--primary-dark);
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 18px;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    .stat-box span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 10px;
+    }
+
+    .section-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .section-head small {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slot-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slot-meta h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .slot-meta p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .type-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .type-trial {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .type-daily {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .capacity-bar {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .cap-ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .cap-low {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .cap-full {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-sm:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .pkg-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .pkg-card.featured {
+      border-color: var(--primary);
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 45%);
+    }
+
+    .pkg-badge {
+      position: absolute;
+      top: -10px;
+      right: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pkg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .pkg-top h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .pkg-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .pkg-price small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pkg-card ul {
+      list-style: none;
+      margin: 8px 0 12px;
+      display: grid;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pay-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .pay-opt {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .pay-opt.selected {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    .pay-opt strong {
+      font-size: 13px;
+      display: block;
+      color: var(--navy);
+    }
+
+    .pay-opt span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 6px;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--navy);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .admin-banner {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .admin-banner h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .admin-banner p {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .admin-slot-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--navy);
+    }
+
+    .btn-mini.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      max-width: 440px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .receipt-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section id="splash">
+      <div>
+        <span class="splash-badge">DEMO APLIKASI AKADEMI RENANG</span>
+      </div>
+
+      <div>
+        <div class="splash-logo">🏊‍♂️</div>
+        <h1 class="splash-title">Pita Swimming</h1>
+        <p class="splash-sub">
+          Sistem tempahan <strong>Trial Class</strong>, jadual kelas harian, kiraan baki slot automatik, dan pengurusan pentadbir dalam satu aplikasi mudah alih.
+        </p>
+        <div class="splash-points">
+          <div class="splash-point">📅 <span>Jadual kelas harian & slot <em>Trial</em> diurus terus oleh admin</span></div>
+          <div class="splash-point">🔢 <span>Kiraan automatik kapasiti, slot ditempah & baki tersedia</span></div>
+          <div class="splash-point">💳 <span>Sokong pengesahan WhatsApp & Payment Gateway (FPX / E-Wallet)</span></div>
+        </div>
+      </div>
+
+      <div class="splash-actions">
+        <button class="btn-white" onclick="enterApp('home')">Mula Sebagai Pelanggan / Ibu Bapa</button>
+        <button class="btn-ghost" onclick="enterApp('admin')">Buka Mod Admin (Urus Jadual & Slot)</button>
+      </div>
+    </section>
+
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">🏊‍♂️</div>
+          <div>
+            <h1>Pita Swimming</h1>
+            <p>Akademi Renang Kanak-Kanak & Dewasa</p>
+          </div>
+        </div>
+        <button class="demo-pill" onclick="showSplash()">Skrin Utama</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="tab-home" class="tab-pane active">
+        <div class="hero-card">
+          <span class="tag">PENGAMBILAN SESI BAHARU DIBUKA</span>
+          <h2>Belajar Berenang Dengan Yakin & Selamat</h2>
+          <p>Pilih lokasi kolam, semak baki slot semasa, dan tempah <strong>Trial Class (RM35)</strong> dalam masa kurang 60 saat.</p>
+          <button class="btn-cta" onclick="switchTab('book')">Tempah Slot Sekarang →</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <strong id="stat-total-slots">0</strong>
+            <span>Jumlah Sesi</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-booked-slots">0</strong>
+            <span>Slot Ditempah</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-avail-slots">0</strong>
+            <span>Baki Tersedia</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>Slot Terdekat & Kekosongan</h3>
+          <small onclick="switchTab('schedule')">Lihat Semua →</small>
+        </div>
+        <div id="home-slots-list"></div>
+
+        <div class="section-head">
+          <h3>Pakej Popular Pita Swimming</h3>
+          <small onclick="switchTab('packages')">Semua Pakej →</small>
+        </div>
+        <div class="pkg-card featured">
+          <span class="pkg-badge">PALING POPULAR</span>
+          <div class="pkg-top">
+            <div>
+              <h4>Trial & Penilaian Asas</h4>
+              <small style="color:var(--muted)">45 Minit • Semua Peringkat Umur</small>
+            </div>
+            <div class="pkg-price">RM35<small>/sesi</small></div>
+          </div>
+          <ul>
+            <li>✓ Penilaian keyakinan air & asas pernafasan</li>
+            <li>✓ Cadangan tahap kelas yang sesuai</li>
+          </ul>
+          <button class="btn-sm" style="width:100%" onclick="selectPackageAndBook('Trial Class (RM35)', 35)">Pilih Pakej Trial</button>
+        </div>
+      </section>
+
+      <section id="tab-schedule" class="tab-pane">
+        <div class="section-head" style="margin-top:0">
+          <h3>Jadual Kelas Harian & Trial</h3>
+        </div>
+        <div class="chips" id="schedule-filters">
+          <button class="chip active" onclick="setFilter('ALL', this)">Semua Sesi</button>
+          <button class="chip" onclick="setFilter('TRIAL', this)">Slot Trial</button>
+          <button class="chip" onclick="setFilter('HARIAN', this)">Kelas Harian</button>
+          <button class="chip" onclick="setFilter('Kolam Bangsar', this)">Kolam Bangsar</button>
+          <button class="chip" onclick="setFilter('Kolam Shah Alam', this)">Kolam Shah Alam</button>
+        </div>
+        <div id="schedule-slots-list"></div>
+      </section>
+
+      <section id="tab-book" class="tab-pane">
+        <div class="section-head" style="margin-top:0">
+          <h3>Borang Tempahan & Bayaran</h3>
+        </div>
+
+        <div class="card">
+          <form id="booking-form" onsubmit="handleBookingSubmit(event)">
+            <div class="form-group">
+              <label>1. Pilih Pakej Kelas</label>
+              <select id="book-package" class="form-control" onchange="updateBookingSummary()">
+                <option value="Trial Class (RM35)|35">Trial Class & Penilaian — RM 35</option>
+                <option value="Pakej Bulanan Kumpulan (RM180)|180">Pakej Bulanan Kumpulan (4 Sesi) — RM 180</option>
+                <option value="Pakej Private 1-on-1 (RM380)|380">Pakej Private 1-on-1 (4 Sesi) — RM 380</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>2. Pilih Jadual & Slot Tersedia</label>
+              <select id="book-slot" class="form-control" required onchange="updateBookingSummary()"></select>
+            </div>
+
+            <div class="form-group">
+              <label>3. Nama Penuh Pelajar</label>
+              <input type="text" id="book-name" class="form-control" placeholder="Contoh: Muhammad Rayyan" required />
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Umur Pelajar</label>
+                <input type="number" id="book-age" class="form-control" min="3" max="70" placeholder="Contoh: 7" required />
+              </div>
+              <div class="form-group">
+                <label>No. WhatsApp</label>
+                <input type="tel" id="book-phone" class="form-control" placeholder="0123456789" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>4. Kaedah Pengesahan / Bayaran</label>
+              <div class="pay-options">
+                <div class="pay-opt selected" id="opt-fpx" onclick="selectPayMethod('FPX Online Banking')">
+                  <div>
+                    <strong>FPX Online Banking / E-Wallet</strong>
+                    <span>Bayar terus dalam web (Resit automatik)</span>
+                  </div>
+                  <span>💳</span>
+                </div>
+                <div class="pay-opt" id="opt-wa" onclick="selectPayMethod('Tempah & Sahkan di WhatsApp')">
+                  <div>
+                    <strong>Tempah Slot & Bayar di Kolam / WhatsApp</strong>
+                    <span>Hantar ringkasan tempahan terus ke WhatsApp</span>
+                  </div>
+                  <span>💬</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>Pakej Dipilih:</span>
+                <strong id="sum-pkg">Trial Class (RM35)</strong>
+              </div>
+              <div class="summary-row">
+                <span>Sesi & Kolam:</span>
+                <strong id="sum-slot">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Kaedah:</span>
+                <strong id="sum-method">FPX Online Banking</strong>
+              </div>
+              <div class="summary-total">
+                <span>Jumlah Perlu Dibayar</span>
+                <span id="sum-total">RM 35.00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Sahkan Tempahan Sekarang</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="tab-pane">
+        <div class="admin-banner">
+          <h3>Panel Pengurusan Admin — Pita Swimming</h3>
+          <p>Admin akademi mengurus sendiri jadual kelas harian & slot <em>Trial</em>. Sistem mengira baki slot secara automatik.</p>
+        </div>
+
+        <div class="card">
+          <h4 style="font-size:14px; font-weight:800; color:var(--navy); margin-bottom:10px;">+ Tambah Jadual Kelas Harian / Slot Trial</h4>
+          <form id="admin-add-form" onsubmit="handleAdminAddSlot(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Jenis Sesi</label>
+                <select id="adm-type" class="form-control">
+                  <option value="TRIAL">Slot Trial Class</option>
+                  <option value="HARIAN">Kelas Harian</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Lokasi Kolam</label>
+                <select id="adm-pool" class="form-control">
+                  <option value="Kolam Bangsar">Kolam Bangsar</option>
+                  <option value="Kolam Shah Alam">Kolam Shah Alam</option>
+                  <option value="Kolam Cheras">Kolam Cheras</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Nama Kelas / Kategori</label>
+              <input type="text" id="adm-title" class="form-control" placeholder="Contoh: Kanak-Kanak Asas (6-9 Tahun)" required />
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Hari & Masa</label>
+                <input type="text" id="adm-time" class="form-control" placeholder="Sabtu, 9:00 PG" required />
+              </div>
+              <div class="form-group">
+                <label>Kapasiti Maksimum</label>
+                <input type="number" id="adm-cap" class="form-control" min="1" max="30" value="4" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="padding:11px;">Simpan & Buka Slot</button>
+          </form>
+        </div>
+
+        <div class="section-head">
+          <h3>Kawalan Kapasiti & Baki Slot Semasa</h3>
+        </div>
+        <div id="admin-slots-list"></div>
+
+        <div class="section-head">
+          <h3>Rekod Tempahan Masuk (<span id="booking-count">0</span>)</h3>
+        </div>
+        <div id="admin-bookings-list"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <span class="ico">🏠</span>
+        <span>Utama</span>
+      </button>
+      <button class="nav-btn" id="nav-schedule" onclick="switchTab('schedule')">
+        <span class="ico">📅</span>
+        <span>Jadual</span>
+      </button>
+      <button class="nav-btn" id="nav-book" onclick="switchTab('book')">
+        <span class="ico">📝</span>
+        <span>Tempah</span>
+      </button>
+      <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
+        <span class="ico">⚙️</span>
+        <span>Admin</span>
+      </button>
+    </nav>
+
+    <div class="modal-backdrop" id="confirm-modal">
+      <div class="modal-box">
+        <div id="modal-step-gateway" style="display:none; text-align:center; padding:12px 0;">
+          <div style="font-size:38px; margin-bottom:8px;">🏦</div>
+          <h3 style="font-size:17px; color:var(--navy); margin-bottom:6px;">Simulasi Payment Gateway (FPX)</h3>
+          <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Pilih bank untuk mengesahkan bayaran demo ke akaun <strong>Pita Swimming</strong>:</p>
+          <select id="bank-select" class="form-control" style="margin-bottom:12px;">
+            <option>Maybank2u</option>
+            <option>CIMB Clicks</option>
+            <option>Bank Islam</option>
+            <option>Public Bank</option>
+            <option>Touch 'n Go eWallet</option>
+          </select>
+          <button class="btn-primary" onclick="completeGatewayPayment()">Luluskan Bayaran Demo</button>
+        </div>
+
+        <div id="modal-step-done" style="display:none;">
+          <div style="text-align:center;">
+            <div style="font-size:40px; margin-bottom:6px;">✅</div>
+            <h3 style="font-size:18px; color:var(--navy);">Tempahan Disahkan!</h3>
+            <p style="font-size:12.5px; color:var(--muted);">Baki slot kelas telah dikemas kini secara automatik.</p>
+          </div>
+          <div class="receipt-box" id="receipt-details"></div>
+          <button class="btn-whatsapp" onclick="openWhatsAppPreview()">Hantar Ringkasan Ke WhatsApp Akademi</button>
+          <button class="btn-mini" style="width:100%; margin-top:8px; padding:11px;" onclick="closeModal()">Tutup & Lihat Jadual</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let slots = [
+      { id: 1, type: 'TRIAL', pool: 'Kolam Bangsar', title: 'Trial Class Kanak-Kanak (4-12 Thn)', time: 'Sabtu, 9:00 PG', capacity: 4, booked: 2 },
+      { id: 2, type: 'HARIAN', pool: 'Kolam Bangsar', title: 'Kelas Harian Learn-to-Swim Tahap 1', time: 'Sabtu, 10:30 PG', capacity: 6, booked: 5 },
+      { id: 3, type: 'TRIAL', pool: 'Kolam Shah Alam', title: 'Trial Class Dewasa Pemula', time: 'Ahad, 8:30 PG', capacity: 4, booked: 1 },
+      { id: 4, type: 'HARIAN', pool: 'Kolam Shah Alam', title: 'Kelas Harian Stroke Correction', time: 'Ahad, 5:00 PTG', capacity: 5, booked: 5 }
+    ];
+
+    let bookings = [
+      { ref: 'PS-1021', student: 'Aina Sofea (8 thn)', pkg: 'Trial Class (RM35)', slotText: 'Kolam Bangsar • Sabtu, 9:00 PG', amount: 35, method: 'FPX Online Banking', status: 'DIBAYAR' },
+      { ref: 'PS-1022', student: 'Adam Harith (6 thn)', pkg: 'Trial Class (RM35)', slotText: 'Kolam Bangsar • Sabtu, 9:00 PG', amount: 35, method: 'Tempah & Sahkan di WhatsApp', status: 'MENUNGGU WHATSAPP' }
+    ];
+
+    let currentFilter = 'ALL';
+    let selectedPayMethod = 'FPX Online Banking';
+    let pendingBooking = null;
+    let lastCompletedBooking = null;
+
+    function enterApp(tab) {
+      document.getElementById('splash').classList.add('hidden');
+      switchTab(tab);
+    }
+
+    function showSplash() {
+      document.getElementById('splash').classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+      const targetTab = document.getElementById('tab-' + (tabName === 'packages' ? 'schedule' : tabName));
+      if (targetTab) targetTab.classList.add('active');
+
+      const navBtn = document.getElementById('nav-' + (tabName === 'packages' ? 'schedule' : tabName));
+      if (navBtn) navBtn.classList.add('active');
+
+      renderAll();
+    }
+
+    function setFilter(filterVal, btn) {
+      currentFilter = filterVal;
+      document.querySelectorAll('#schedule-filters .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderScheduleList();
+    }
+
+    function getAvailable(slot) {
+      return Math.max(0, slot.capacity - slot.booked);
+    }
+
+    function getCapBadge(slot) {
+      const avail = getAvailable(slot);
+      if (avail === 0) return `<span class="capacity-bar cap-full">PENUH (${slot.booked}/${slot.capacity})</span>`;
+      if (avail <= 2) return `<span class="capacity-bar cap-low">Baki ${avail} Slot (${slot.booked}/${slot.capacity})</span>`;
+      return `<span class="capacity-bar cap-ok">Baki ${avail} Slot (${slot.booked}/${slot.capacity})</span>`;
+    }
+
+    function renderSlotCard(slot, showBookBtn = true) {
+      const avail = getAvailable(slot);
+      const pillClass = slot.type === 'TRIAL' ? 'type-trial' : 'type-daily';
+      const pillLabel = slot.type === 'TRIAL' ? 'Slot Trial' : 'Kelas Harian';
+      return `
+        <div class="card">
+          <div class="slot-item">
+            <div class="slot-meta">
+              <div style="margin-bottom:5px;">
+                <span class="type-pill ${pillClass}">${pillLabel}</span>
+                <span style="font-size:11px; font-weight:700; color:var(--primary-dark);">📍 ${slot.pool}</span>
+              </div>
+              <h4>${slot.title}</h4>
+              <p>🕒 ${slot.time} • Kapasiti: ${slot.capacity} pelajar</p>
+              ${getCapBadge(slot)}
+            </div>
+            ${showBookBtn ? `<button class="btn-sm" ${avail === 0 ? 'disabled' : ''} onclick="quickBookSlot(${slot.id})">${avail === 0 ? 'Penuh' : 'Tempah'}</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const totalCap = slots.reduce((acc, s) => acc + s.capacity, 0);
+      const totalBooked = slots.reduce((acc, s) => acc + s.booked, 0);
+      const totalAvail = Math.max(0, totalCap - totalBooked);
+
+      document.getElementById('stat-total-slots').textContent = slots.length;
+      document.getElementById('stat-booked-slots').textContent = totalBooked;
+      document.getElementById('stat-avail-slots').textContent = totalAvail;
+
+      document.getElementById('home-slots-list').innerHTML = slots.slice(0, 3).map(s => renderSlotCard(s, true)).join('');
+      renderScheduleList();
+
+      const bookSelect = document.getElementById('book-slot');
+      const prevVal = bookSelect.value;
+      bookSelect.innerHTML = slots.map(s => {
+        const avail = getAvailable(s);
+        return `<option value="${s.id}" ${avail === 0 ? 'disabled' : ''}>[${s.type}] ${s.pool} — ${s.time} (${avail > 0 ? 'Baki ' + avail + ' slot' : 'PENUH'})</option>`;
+      }).join('');
+      if (prevVal && [...bookSelect.options].some(o => o.value === prevVal && !o.disabled)) {
+        bookSelect.value = prevVal;
+      }
+      updateBookingSummary();
+
+      document.getElementById('admin-slots-list').innerHTML = slots.map(s => {
+        const avail = getAvailable(s);
+        return `
+          <div class="card">
+            <div class="slot-meta">
+              <div style="margin-bottom:4px;">
+                <span class="type-pill ${s.type === 'TRIAL' ? 'type-trial' : 'type-daily'}">${s.type === 'TRIAL' ? 'Slot Trial' : 'Kelas Harian'}</span>
+                <strong style="font-size:12px; color:var(--primary-dark);">${s.pool}</strong>
+              </div>
+              <h4>${s.title}</h4>
+              <p>🕒 ${s.time} | Kapasiti: <strong>${s.capacity}</strong> • Ditempah: <strong>${s.booked}</strong> • Baki: <strong>${avail}</strong></p>
+              ${getCapBadge(s)}
+            </div>
+            <div class="admin-slot-controls">
+              <button class="btn-mini" onclick="adjustBooked(${s.id}, 1)">+1 Tempahan</button>
+              <button class="btn-mini" onclick="adjustBooked(${s.id}, -1)">-1 Tempahan</button>
+              <button class="btn-mini" onclick="adjustCap(${s.id}, 1)">+1 Kapasiti</button>
+              <button class="btn-mini danger" onclick="deleteSlot(${s.id})">Padam</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('booking-count').textContent = bookings.length;
+      document.getElementById('admin-bookings-list').innerHTML = bookings.slice().reverse().map(b => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:13px; color:var(--navy);">${b.ref} • ${b.student}</strong>
+            <span class="capacity-bar ${b.status === 'DIBAYAR' ? 'cap-ok' : 'cap-low'}">${b.status}</span>
+          </div>
+          <p style="font-size:12px; color:var(--muted);">${b.pkg} • RM${b.amount}</p>
+          <p style="font-size:12px; color:var(--text); margin-top:2px;">📍 ${b.slotText}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderScheduleList() {
+      const filtered = slots.filter(s => {
+        if (currentFilter === 'ALL') return true;
+        if (currentFilter === 'TRIAL' || currentFilter === 'HARIAN') return s.type === currentFilter;
+        return s.pool === currentFilter;
+      });
+      document.getElementById('schedule-slots-list').innerHTML = filtered.length
+        ? filtered.map(s => renderSlotCard(s, true)).join('')
+        : '<div class="card"><p style="font-size:13px; color:var(--muted);">Tiada sesi ditemui untuk penapis ini.</p></div>';
+    }
+
+    function quickBookSlot(slotId) {
+      switchTab('book');
+      document.getElementById('book-slot').value = String(slotId);
+      updateBookingSummary();
+    }
+
+    function selectPackageAndBook(pkgLabel, price) {
+      switchTab('book');
+      document.getElementById('book-package').value = `${pkgLabel}|${price}`;
+      updateBookingSummary();
+    }
+
+    function selectPayMethod(method) {
+      selectedPayMethod = method;
+      document.getElementById('opt-fpx').classList.toggle('selected', method === 'FPX Online Banking');
+      document.getElementById('opt-wa').classList.toggle('selected', method !== 'FPX Online Banking');
+      updateBookingSummary();
+    }
+
+    function updateBookingSummary() {
+      const [pkgName, price] = document.getElementById('book-package').value.split('|');
+      const slotId = Number(document.getElementById('book-slot').value);
+      const slotObj = slots.find(s => s.id === slotId);
+
+      document.getElementById('sum-pkg').textContent = pkgName;
+      document.getElementById('sum-slot').textContent = slotObj ? `${slotObj.pool} (${slotObj.time})` : '-';
+      document.getElementById('sum-method').textContent = selectedPayMethod;
+      document.getElementById('sum-total').textContent = `RM ${Number(price).toFixed(2)}`;
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      const [pkgName, price] = document.getElementById('book-package').value.split('|');
+      const slotId = Number(document.getElementById('book-slot').value);
+      const slotObj = slots.find(s => s.id === slotId);
+      if (!slotObj || getAvailable(slotObj) <= 0) {
+        alert('Maaf, slot ini sudah penuh. Sila pilih sesi lain.');
+        return;
+      }
+
+      pendingBooking = {
+        ref: 'PS-' + Math.floor(1023 + Math.random() * 8900),
+        student: `${document.getElementById('book-name').value.trim()} (${document.getElementById('book-age').value} thn)`,
+        phone: document.getElementById('book-phone').value.trim(),
+        pkg: pkgName,
+        amount: Number(price),
+        slotId: slotObj.id,
+        slotText: `${slotObj.pool} • ${slotObj.time}`,
+        method: selectedPayMethod
+      };
+
+      document.getElementById('confirm-modal').classList.add('open');
+      if (selectedPayMethod === 'FPX Online Banking') {
+        document.getElementById('modal-step-gateway').style.display = 'block';
+        document.getElementById('modal-step-done').style.display = 'none';
+      } else {
+        finalizeBooking('MENUNGGU WHATSAPP');
+      }
+    }
+
+    function completeGatewayPayment() {
+      const bank = document.getElementById('bank-select').value;
+      pendingBooking.method = `FPX (${bank})`;
+      finalizeBooking('DIBAYAR');
+    }
+
+    function finalizeBooking(statusLabel) {
+      const slotObj = slots.find(s => s.id === pendingBooking.slotId);
+      if (slotObj && slotObj.booked < slotObj.capacity) {
+        slotObj.booked += 1;
+      }
+      pendingBooking.status = statusLabel;
+      bookings.push(pendingBooking);
+      lastCompletedBooking = pendingBooking;
+
+      document.getElementById('modal-step-gateway').style.display = 'none';
+      document.getElementById('modal-step-done').style.display = 'block';
+      document.getElementById('receipt-details').innerHTML = `
+        <strong>No. Rujukan:</strong> ${pendingBooking.ref}<br/>
+        <strong>Akademi:</strong> Pita Swimming<br/>
+        <strong>Pelajar:</strong> ${pendingBooking.student}<br/>
+        <strong>Pakej:</strong> ${pendingBooking.pkg}<br/>
+        <strong>Sesi:</strong> ${pendingBooking.slotText}<br/>
+        <strong>Jumlah:</strong> RM ${pendingBooking.amount.toFixed(2)}<br/>
+        <strong>Status:</strong> ${pendingBooking.status} (${pendingBooking.method})
+      `;
+      document.getElementById('booking-form').reset();
+      renderAll();
+    }
+
+    function openWhatsAppPreview() {
+      if (!lastCompletedBooking) return;
+      const msg = `Salam Pita Swimming, saya ingin sahkan tempahan:%0A` +
+        `• Rujukan: ${lastCompletedBooking.ref}%0A` +
+        `• Pelajar: ${lastCompletedBooking.student}%0A` +
+        `• Pakej: ${lastCompletedBooking.pkg}%0A` +
+        `• Sesi: ${lastCompletedBooking.slotText}%0A` +
+        `• Status: ${lastCompletedBooking.status} (RM${lastCompletedBooking.amount})`;
+      window.open(`https://wa.me/60123456789?text=${msg}`, '_blank');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      switchTab('schedule');
+    }
+
+    function handleAdminAddSlot(e) {
+      e.preventDefault();
+      const newSlot = {
+        id: Date.now(),
+        type: document.getElementById('adm-type').value,
+        pool: document.getElementById('adm-pool').value,
+        title: document.getElementById('adm-title').value.trim(),
+        time: document.getElementById('adm-time').value.trim(),
+        capacity: Number(document.getElementById('adm-cap').value),
+        booked: 0
+      };
+      slots.unshift(newSlot);
+      document.getElementById('admin-add-form').reset();
+      document.getElementById('adm-cap').value = 4;
+      renderAll();
+    }
+
+    function adjustBooked(id, delta) {
+      const s = slots.find(item => item.id === id);
+      if (!s) return;
+      s.booked = Math.min(s.capacity, Math.max(0, s.booked + delta));
+      renderAll();
+    }
+
+    function adjustCap(id, delta) {
+      const s = slots.find(item => item.id === id);
+      if (!s) return;
+      s.capacity = Math.max(s.booked, s.capacity + delta);
+      renderAll();
+    }
+
+    function deleteSlot(id) {
+      slots = slots.filter(item => item.id !== id);
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
